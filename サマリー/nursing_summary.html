@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>看護サマリー作成</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; background: #f5f5f0; color: #1a1a1a; min-height: 100vh; }
+
+  .header { background: #2c5f8a; color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 100; }
+  .header h1 { font-size: 17px; font-weight: 500; }
+  .header p { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+
+  .tab-bar { display: flex; background: white; border-bottom: 1px solid #e0e0e0; position: sticky; top: 56px; z-index: 99; }
+  .tab { flex: 1; padding: 11px 4px; font-size: 13px; text-align: center; border: none; background: none; color: #666; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tab.active { color: #2c5f8a; border-bottom-color: #2c5f8a; font-weight: 500; }
+
+  .screen { display: none; padding: 16px; max-width: 600px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  .card { background: white; border-radius: 10px; padding: 14px; margin-bottom: 12px; border: 1px solid #e8e8e8; }
+  .card-title { font-size: 12px; color: #888; margin-bottom: 8px; font-weight: 500; letter-spacing: 0.5px; }
+
+  label { font-size: 13px; color: #444; display: block; margin-bottom: 4px; margin-top: 10px; }
+  label:first-child { margin-top: 0; }
+  input[type="text"], input[type="date"], textarea, select {
+    width: 100%; padding: 10px 12px; font-size: 15px; border: 1px solid #ddd; border-radius: 8px;
+    font-family: inherit; background: #fafafa; color: #1a1a1a; -webkit-appearance: none;
+  }
+  textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: #2c5f8a; background: white; }
+
+  .btn { display: block; width: 100%; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; border: none; margin-top: 10px; font-family: inherit; }
+  .btn-primary { background: #2c5f8a; color: white; }
+  .btn-danger { background: #c0392b; color: white; }
+  .btn-outline { background: white; color: #2c5f8a; border: 1px solid #2c5f8a; }
+  .btn:active { opacity: 0.8; }
+
+  .note-item { background: white; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; border-left: 3px solid #2c5f8a; border: 1px solid #e8e8e8; border-left: 3px solid #2c5f8a; }
+  .note-date { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .note-tag { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 10px; margin-right: 4px; margin-bottom: 4px; }
+  .tag-general { background: #e8f0f8; color: #2c5f8a; }
+  .tag-change { background: #fef3cd; color: #856404; }
+  .tag-vital { background: #e8f5e9; color: #2d6a4f; }
+  .tag-medication { background: #fde8f0; color: #922b5e; }
+  .tag-instruction { background: #ede8fd; color: #4a2b8a; }
+  .note-text { font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+  .note-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .note-btn { font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid #ddd; background: white; color: #555; cursor: pointer; font-family: inherit; }
+  .note-btn.del { color: #c0392b; border-color: #c0392b; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: #aaa; font-size: 14px; }
+
+  .summary-box { background: #f0f4f8; border-radius: 10px; padding: 14px; font-size: 14px; line-height: 1.8; white-space: pre-wrap; border: 1px solid #d0dce8; min-height: 100px; }
+  .summary-loading { text-align: center; padding: 30px; color: #2c5f8a; font-size: 14px; }
+
+  .patient-info-bar { background: #2c5f8a; color: white; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+  .patient-info-bar span { opacity: 0.8; margin-right: 12px; }
+
+  .shift-selector { display: flex; gap: 6px; margin-top: 4px; }
+  .shift-btn { flex: 1; padding: 8px 4px; font-size: 13px; border: 1px solid #ddd; border-radius: 7px; background: white; cursor: pointer; font-family: inherit; text-align: center; }
+  .shift-btn.selected { background: #2c5f8a; color: white; border-color: #2c5f8a; }
+
+  .tag-selector { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tag-sel-btn { padding: 5px 12px; font-size: 12px; border-radius: 12px; border: 1px solid #ddd; background: white; cursor: pointer; font-family: inherit; }
+  .tag-sel-btn.selected { background: #2c5f8a; color: white; border-color: #2c5f8a; }
+
+  .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+  .filter-chip { padding: 5px 12px; font-size: 12px; border-radius: 12px; border: 1px solid #ddd; background: white; white-space: nowrap; cursor: pointer; font-family: inherit; }
+  .filter-chip.active { background: #2c5f8a; color: white; border-color: #2c5f8a; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a1a1a; color: white; padding: 10px 20px; border-radius: 20px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+
+  .section-label { font-size: 11px; color: #888; font-weight: 500; letter-spacing: 0.5px; margin: 14px 0 6px; }
+
+  .copy-row { display: flex; gap: 8px; margin-top: 10px; }
+  .copy-row .btn { margin-top: 0; flex: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>看護サマリー作成</h1>
+  <p id="headerPatient">患者未選択</p>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('input')">記録入力</button>
+  <button class="tab" onclick="showTab('notes')">記録一覧</button>
+  <button class="tab" onclick="showTab('summary')">サマリー</button>
+  <button class="tab" onclick="showTab('settings')">設定</button>
+</div>
+
+<div id="screen-settings" class="screen active" style="display:block">
+  <div class="card">
+    <div class="card-title">患者情報</div>
+    <label>患者名</label>
+    <input type="text" id="patientName" placeholder="例：田中 花子">
+    <label>患者ID</label>
+    <input type="text" id="patientId" placeholder="例：123456">
+    <label>年齢・性別</label>
+    <input type="text" id="patientAge" placeholder="例：72歳 女性">
+    <label>主病名</label>
+    <input type="text" id="mainDiagnosis" placeholder="例：2型糖尿病、慢性心不全">
+    <label>入院日</label>
+    <input type="date" id="admitDate">
+    <label>担当医</label>
+    <input type="text" id

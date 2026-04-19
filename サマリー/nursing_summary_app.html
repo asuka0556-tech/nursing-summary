@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>看護サマリー | 新東京病院</title>
+<style>
+:root {
+  --navy: #1a3a5c;
+  --navy-light: #2c5f8a;
+  --navy-pale: #e8f0f7;
+  --teal: #0d7377;
+  --teal-light: #14a085;
+  --accent: #e74c6c;
+  --warn: #e67e22;
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --surface2: #f8f9fb;
+  --border: #dde3ea;
+  --text: #1a2233;
+  --text2: #4a5568;
+  --text3: #8a96a8;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 8px rgba(26,58,92,0.08);
+  --shadow-lg: 0 8px 24px rgba(26,58,92,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overscroll-behavior: none;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--navy);
+  color: #fff;
+  padding: 0 16px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.app-header h1 { font-size: 16px; font-weight: 600; letter-spacing: 0.5px; }
+.app-header .sub { font-size: 10px; opacity: 0.6; margin-top: 1px; }
+.header-badge {
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* ── TAB BAR ── */
+.tab-bar {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 56px;
+  z-index: 199;
+}
+.tab-btn {
+  flex: 1;
+  padding: 12px 4px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--text3);
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.tab-btn .icon { font-size: 18px; }
+.tab-btn.active { color: var(--navy-light); border-bottom-color: var(--navy-light); }
+
+/* ── SCREENS ── */
+.screen { display: none; padding: 16px; padding-bottom: 80px; max-width: 700px; margin: 0 auto; }
+.screen.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.card-header h2 { font-size: 14px; font-weight: 600; color: var(--navy); }
+.card-icon { font-size: 16px; }
+
+/* ── FORM ELEMENTS ── */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  margin-bottom: 6px;
+  display: block;
+  letter-spacing: 0.3px;
+}
+.form-label .required { color: var(--accent); margin-left: 2px; }
+
+input[type="text"], input[type="number"], input[type="date"], textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-family: inherit;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  color: var(--text);
+  -webkit-appearance: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--navy-light);
+  background: var(--surface);
+}
+textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+input[type="number"] { width: 100%; }
+
+/* ── CHIP SELECTORS ── */
+.chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 500;
+}
+.chip.selected {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
+.chip.selected.teal { background: var(--teal); border-color: var(--teal); }
+.chip.selected.warn { background: var(--warn); border-color: var(--warn); }
+
+/* ── SHIFT TOGGLE ── */
+.shift-toggle { display: flex; border: 1.5px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.shift-btn {
+  flex: 1;
+  padding: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--surface2);
+  color: var(--text2);
+}
+.shift-btn.day.active { background: #fff8e1; color: #f59e0b; }
+.shift-btn.night.active { background: #1a3a5c; color: #93c5fd; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.btn:active { transform: scale(0.98); opacity: 0.9; }
+.btn-primary { background: var(--navy); color: white; }
+.btn-teal { background: var(--teal); color: white; }
+.btn-accent { background: var(--accent); color: white; }
+.btn-outline { background: white; color: var(--navy); border: 1.5px solid var(--navy); }
+.btn-sm {
+  display: inline-block;
+  width: auto;
+  padding: 6px 14px;
+  font-size: 13px;
+  border-radius: 20px;
+}
+
+/* ── PATIENT LIST ── */
+.patient-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.patient-card:active { transform: scale(0.99); }
+.patient-card.active-patient { border-color: var(--navy-light); border-width: 2px; }
+.patient-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--navy-pale);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.patient-info { flex: 1; min-width: 0; }
+.patient-name { font-size: 15px; font-weight: 600; }
+.patient-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.patient-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+.ptag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.ptag-cardio { background: #dbeafe; color: #1e40af; }
+.ptag-plastic { background: #d1fae5; color: #065f46; }
+.ptag-device { background: #ede9fe; color: #5b21b6; }
+
+/* ── NOTE ITEMS ── */
+.note-item {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--navy-light);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.note-item.night-note { border-left-color: #6366f1; }
+.note-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.note-shift {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+.shift-day-badge { background: #fff8e1; color: #d97706; }
+.shift-night-badge { background: #1e1b4b; color: #a5b4fc; }
+.note-cat {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.cat-vital { background: #fee2e2; color: #991b1b; }
+.cat-care { background: #d1fae5; color: #065f46; }
+.cat-order { background: #fef3c7; color: #92400e; }
+.cat-patient { background: #dbeafe; color: #1e40af; }
+.cat-family { background: #fce7f3; color: #9d174d; }
+.cat-discharge { background: #ede9fe; color: #5b21b6; }
+.cat-doctor { background: #f3f4f6; color: #374151; }
+.note-date { font-size: 11px; color: var(--text3); margin-left: auto; }
+.note-text { font-size: 14px; line-height: 1.7; white-space: pre-wrap; color: var(--text); }
+.note-actions { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+.note-del-btn {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid #fca5a5;
+  background: white;
+  color: #dc2626;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ── VITALS GRID ── */
+.vitals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vital-field label { font-size: 11px; font-weight: 600; color: var(--text3); margin-bottom: 4px; display: block; }
+.vital-input-wrap { display: flex; align-items: center; gap: 6px; }
+.vital-input-wrap input { flex: 1; }
+.vital-unit { font-size: 12px; color: var(--text3); white-space: nowrap; }
+
+/* ── SUMMARY ── */
+.summary-output {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.9;
+  min-height: 120px;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+.summary-output[contenteditable="true"] {
+  background: white;
+  border-color: var(--navy-light);
+  outline: none;
+}
+.summary-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 30px;
+  color: var(--navy-light);
+  font-size: 14px;
+}
+.spinner {
+  width: 20px; height: 20px;
+  border: 2.5px solid var(--navy-pale);
+  border-top-color: var(--navy-light);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── QUESTION FLOW ── */
+.question-card {
+  background: linear-gradient(135deg, #1a3a5c, #2c5f8a);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 12px;
+  color: white;
+}
+.question-card h3 { font-size: 14px; margin-bottom: 12px; line-height: 1.5; }
+.question-card .chip {
+  background: rgba(255,255,255,0.15);
+  border-color: rgba(255,255,255,0.3);
+  color: white;
+}
+.question-card .chip.selected {
+  background: white;
+  border-color: white;
+  color: var(--navy);
+}
+
+/* ── SECTION DIVIDER ── */
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 18px 0 8px;
+}
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 48px 20px; color: var(--text3); }
+.empty .empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty p { font-size: 14px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: #1a2233;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  z-index: 999;
+  opacity: 0;
+  transition: all 0.25s;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── INFO ROW ── */
+.info-row { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+.info-label { font-size: 11px; color: var(--text3); min-width: 80px; }
+.info-val { font-size: 13px; color: var(--text); font-weight: 500; }
+
+/* ── COPY ROW ── */
+.action-row { display: flex; gap: 8px; margin-top: 12px; }
+.action-row .btn { margin-top: 0; }
+
+/* ── RESPONSIVE (PC) ── */
+@media (min-width: 600px) {
+  .screen { padding: 24px; padding-bottom: 40px; }
+  .vitals-grid { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+/* scrollbar slim */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <h1>看護サマリー</h1>
+    <div class="sub">新東京病院 循環器内科・形成外科</div>
+  </div>
+  <div class="header-badge" id="patientCountBadge">0名</div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('patients')" id="tab-patients">
+    <span class="icon">🏥</span>患者
+  </button>
+  <button class="tab-btn" onclick="showTab('record')" id="tab-record">
+    <span class="icon">📝</span>記録
+  </button>
+  <button class="tab-btn" onclick="showTab('notes')" id="tab-notes">
+    <span class="icon">📋</span>一覧
+  </button>
+  <button class="tab-btn" onclick="showTab('summary')" id="tab-summary">
+    <span class="icon">✨</span>サマリー
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: 患者一覧
+═══════════════════════════════════ -->
+<div id="screen-patients" class="screen active">
+  <div id="patientList"></div>
+  <button class="btn btn-primary" onclick="openAddPatient()">＋ 患者を追加</button>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: 記録入力
+═══════════════════════════════════ -->
+<div id="screen-record" class="screen">
+  <div id="recordPatientBar" class="card" style="background:var(--navy);color:white;padding:12px 16px;margin-bottom:16px;">
+    <div style="font-size:12px;opacity:0.7;">現在の患者</div>
+    <div id="recordPatientName" style="font-size:17px;font-weight:600;margin-top:2px;">未選択</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🔄</span><h2>勤務帯</h2></div>
+    <div class="shift-toggle">
+      <button class="shift-btn day active" id="shiftDay" onclick="setShift('day')">☀️ 日勤</button>
+      <button class="shift-btn night" id="shiftNight" onclick="setShift('night')">🌙 夜勤</button>
+    </div>
+    <div class="form-group" style="margin-top:12px;">
+      <label class="form-label">記録日</label>
+      <input type="date" id="recordDate">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-icon">📂</span><h2>カテゴリ</h2></div>
+    <div class="chip-group" id="catChips">
+      <button class="chip selected" onclick="selectCat(this,'vital')">🫀 バイタル・観察</button>
+      <button class="chip" onclick="selectCat(this,'care')">💊 処置・ケア</button>
+      <button class="chip" onclick="selectCat(this,'order')">👨‍⚕️ 医師指示・変更</button>
+      <button class="chip" onclick="selectCat(this,'patient')">🗣️ 患者の訴え</button>
+      <button class="chip" onclick="selectCat(this,'family')">👨‍👩‍👧 家族対応</button>
+      <button class="chip" onclick="selectCat(this,'discharge')">🚗 退院調整</button>
+      <button class="chip" onclick="selectCat(this,'doctor')">📄 医師記録転記</button>
+    </div>
+  </div>
+
+  <!-- バイタル入力 -->
+  <div id="section-vital" class="card">
+    <div class="card-header"><span class="card-icon">🫀</span><h2>バイタル・観察所見</h2></div>
+    <div class="vitals-grid">
+      <div class="vital-field">
+        <label>収縮期血圧</label>
+        <div class="vital-input-wrap"><input type="number" id="v-sbp" placeholder="120"><span class="vital-unit">mmHg</span></div>
+      </div>
+      <div class="vital-field">
+        <label>拡張期血圧</label>
+        <div class="vital-input-wrap"><input type="number" id="v-dbp" placeholder="80"><span class="vital-unit">mmHg</span></div>
+      </div>
+      <div class="vital-field">
+        <label>脈拍</label>
+        <div class="vital-input-wrap"><input type="number" id="v-hr" placeholder="72"><span class="vital-unit">bpm</span></div>
+      </div>
+      <div class="vital-field">
+        <label>SpO2</label>
+        <div class="vital-input-wrap"><input type="number" id="v-spo2" placeholder="98"><span class="vital-unit">%</span></div>
+      </div>
+      <div class="vital-field">
+        <label>体温</label>
+        <div class="vital-input-wrap"><input type="number" id="v-temp" placeholder="36.5" step="0.1"><span class="vital-unit">℃</span></div>
+      </div>
+      <div class="vital-field">
+        <label>体重</label>
+        <div class="vital-input-wrap"><input type="number" id="v-bw" placeholder="60.0" step="0.1"><span class="vital-unit">kg</span></div>
+      </div>
+      <div class="vital-field">
+        <label>尿量</label>
+        <div class="vital-input-wrap"><input type="number" id="v-urine" placeholder="1500"><span class="vital-unit">mL/日</span></div>
+      </div>
+      <div class="vital-field">
+        <label>呼吸数</label>
+        <div class="vital-input-wrap"><input type="number" id="v-rr" placeholder="16"><span class="vital-unit">回/分</span></div>
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:12px;">
+      <label class="form-label">浮腫</label>
+      <div class="chip-group" id="edema-chips">
+        <button class="chip" onclick="singleChip(this,'edema-chips')">なし</button>
+        <button class="chip" onclick="singleChip(this,'edema-chips')">軽度(+)</button>
+        <button class="chip" onclick="singleChip(this,'edema-chips')">中等度(++)</button>
+        <button class="chip" onclick="singleChip(this,'edema-chips')">高度(+++)</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">呼吸状態</label>
+      <div class="chip-group" id="resp-chips">
+        <button class="chip" onclick="singleChip(this,'resp-chips')">安定</button>
+        <button class="chip" onclick="singleChip(this,'resp-chips')">労作時息切れ</button>
+        <button class="chip" onclick="singleChip(this,'resp-chips')">安静時息切れ</button>
+        <button class="chip" onclick="singleChip(this,'resp-chips')">起坐呼吸</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">意識レベル</label>
+      <div class="chip-group" id="jcs-chips">
+        <button class="chip" onclick="singleChip(this,'jcs-chips')">清明</button>
+        <button class="chip" onclick="singleChip(this,'jcs-chips')">JCS1</button>
+        <button class="chip" onclick="singleChip(this,'jcs-chips')">JCS2</button>
+        <button class="chip" onclick="singleChip(this,'jcs-chips')">JCS3</button>
+        <button class="chip" onclick="singleChip(this,'jcs-chips')">JCS10</button>
+        <button class="chip" onclick="singleChip(this,'jcs-chips')">JCS20</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">補足・所見メモ</label>
+      <textarea id="v-note" placeholder="例：前日比+1.2kg、下腿浮腫増悪あり。SpO2低下なし。"></textarea>
+    </div>
+  </div>
+
+  <!-- 処置・ケア -->
+  <div id="section-care" class="card" style="display:none">
+    <div class="card-header"><span class="card-icon">💊</span><h2>処置・ケア内容</h2></div>
+    <div class="form-group">
+      <label class="form-label">実施したケア</label>
+      <div class="chip-group" id="care-chips">
+        <button class="chip" onclick="toggleChip(this)">点滴管理</button>
+        <button class="chip" onclick="toggleChip(this)">内服管理</button>
+        <button class="chip" onclick="toggleChip(this)">創部処置</button>
+        <button class="chip" onclick="toggleChip(this)">ドレーン管理</button>
+        <button class="chip" onclick="toggleChip(this)">カテーテル管理</button>
+        <button class="chip" onclick="toggleChip(this)">酸素投与</button>
+        <button class="chip" onclick="toggleChip(this)">吸引</button>
+        <button class="chip" onclick="toggleChip(this)">清拭・入浴介助</button>
+        <button class="chip" onclick="toggleChip(this)">体位変換</button>
+        <button class="chip" onclick="toggleChip(this)">リハビリ介助</button>
+        <button class="chip" onclick="toggleChip(this)">食事介助</button>
+        <button class="chip" onclick="toggleChip(this)">血糖測定</button>
+        <button class="chip" onclick="toggleChip(this)">心電図モニタ確認</button>
+        <button class="chip" onclick="toggleChip(this)">除水・透析管理</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">詳細・補足</label>
+      <textarea id="care-note" placeholder="例：創部発赤なし、浸出液少量、ドレッシング交換施行。"></textarea>
+    </div>
+  </div>
+
+  <!-- 医師指示 -->
+  <div id="section-order" class="card" style="display:none">
+    <div class="card-header"><span class="card-icon">👨‍⚕️</span><h2>医師指示・変更点</h2></div>
+    <div class="form-group">
+      <label class="form-label">変更内容</label>
+      <div class="chip-group" id="order-chips">
+        <button class="chip" onclick="toggleChip(this)">薬剤追加</button>
+        <button class="chip" onclick="toggleChip(this)">薬剤変更・中止</button>
+        <button class="chip" onclick="toggleChip(this)">点滴速度変更</button>
+        <button class="chip" onclick="toggleChip(this)">活動制限変更</button>
+        <button class="chip" onclick="toggleChip(this)">食事変更</button>
+        <button class="chip" onclick="toggleChip(this)">検査追加</button>
+        <button class="chip" onclick="toggleChip(this)">転科・転棟</button>
+        <button class="chip" onclick="toggleChip(this)">手術日程決定</button>
+        <button class="chip" onclick="toggleChip(this)">退院日決定</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">指示内容の詳細</label>
+      <textarea id="order-note" placeholder="例：フロセミド20mg IV追加。水分制限1000mL/日へ変更。"></textarea>
+    </div>
+  </div>
+
+  <!-- 患者の訴え -->
+  <div id="section-patient" class="card" style="display:none">
+    <div class="card-header"><span class="card-icon">🗣️</span><h2>患者の言葉・訴え</h2></div>
+    <div class="form-group">
+      <label class="form-label">訴えの種類</label>
+      <div class="chip-group" id="complaint-chips">
+        <button class="chip" onclick="toggleChip(this)">痛み</button>
+        <button class="chip" onclick="toggleChip(this)">息苦しさ</button>
+        <button class="chip" onclick="toggleChip(this)">倦怠感</button>
+        <button class="chip" onclick="toggleChip(this)">不眠</button>
+        <button class="chip" onclick="toggleChip(this)">不安・心配</button>
+        <button class="chip" onclick="toggleChip(this)">食欲不振</button>
+        <button class="chip" onclick="toggleChip(this)">めまい</button>
+        <button class="chip" onclick="toggleChip(this)">動悸</button>
+        <button class="chip" onclick="toggleChip(this)">浮腫の自覚</button>
+        <button class="chip" onclick="toggleChip(this)">退院希望</button>
+        <button class="chip" onclick="toggleChip(this)">治療への不満</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">患者の言葉（そのまま）</label>
+      <textarea id="patient-note" placeholder="例：「昨日より少し楽になった気がする」「早く帰りたい」"></textarea>
+    </div>
+  </div>
+
+  <!-- 家族対応 -->
+  <div id="section-family" class="card" style="display:none">
+    <div class="card-header"><span class="card-icon">👨‍👩‍👧</span><h2>家族対応</h2></div>
+    <div class="form-group">
+      <label class="form-label">対応内容</label>
+      <div class="chip-group" id="family-chips">
+        <button class="chip" onclick="toggleChip(this)">面会</button>
+        <button class="chip" onclick="toggleChip(this)">電話対応</button>
+        <button class="chip" onclick="toggleChip(this)">病状説明同席</button>
+        <button class="chip" onclick="toggleChip(this)">退院支援の説明</button>
+        <button class="chip" onclick="toggleChip(this)">介護指導</button>
+        <button class="chip" onclick="toggleChip(this)">心理的サポート</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">対応内容の詳細・家族の反応</label>
+      <textarea id="family-note" placeholder="例：長女来院。病状と退院後の注意点について説明。理解良好、質問なし。"></textarea>
+    </div>
+  </div>
+
+  <!-- 退院調整 -->
+  <div id="section-discharge" class="card" style="display:none">
+    <div class="card-header"><span class="card-icon">🚗</span><h2>退院調整・連絡事項</h2></div>
+    <div class="form-group">
+      <label class="form-label">調整内容</label>
+      <div class="chip-group" id="dc-chips">
+        <button class="chip" onclick="toggleChip(this)">MSW連絡</button>
+        <button class="chip" onclick="toggleChip(this)">退院調整看護師連絡</button>
+        <button class="chip" onclick="toggleChip(this)">施設調整</button>
+        <button class="chip" onclick="toggleChip(this)">在宅サービス調整</button>
+        <button class="chip" onclick="toggleChip(this)">訪問看護手配</button>
+        <button class="chip" onclick="toggleChip(this)">転院調整</button>
+        <button class="chip" onclick="toggleChip(this)">処方調整</button>
+        <button class="chip" onclick="toggleChip(this)">外来予約</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">詳細</label>
+      <textarea id="discharge-note" placeholder="例：MSWへ施設入所の依頼。要介護2、自宅復帰困難なため老健を検討中。"></textarea>
+    </div>
+  </div>
+
+  <!-- 医師記録転記 -->
+  <div id="section-doctor" class="card" style="display:none">
+    <div class="card-header"><span class="card-icon">📄</span><h2>医師記録の転記</h2></div>
+    <div class="form-group">
+      <label class="form-label">医師記録（音声入力可）</label>
+      <textarea id="doctor-note" placeholder="医師の記録内容をそのまま入力してください。スマホのマイクボタンで音声入力もできます。" style="min-height:120px;"></textarea>
+    </div>
+  </div>
+
+  <button class="btn btn-teal" onclick="saveNote()" style="margin-top:4px;">💾 記録を保存</button>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: 記録一覧
+═══════════════════════════════════ -->
+<div id="screen-notes" class="screen">
+  <div id="notesPatientBar" class="card" style="background:var(--navy);color:white;padding:12px 16px;margin-bottom:4px;">
+    <div style="font-size:12px;opacity:0.7;">表示中の患者</div>
+    <div id="notesPatientName" style="font-size:17px;font-weight:600;margin-top:2px;">未選択</div>
+  </div>
+  <div id="noteFilterBar" style="display:flex;gap:6px;overflow-x:auto;padding:10px 0;-webkit-overflow-scrolling:touch;">
+    <button class="chip selected" onclick="filterNotes('all',this)">すべて</button>
+    <button class="chip" onclick="filterNotes('vital',this)">🫀 バイタル</button>
+    <button class="chip" onclick="filterNotes('care',this)">💊 処置</button>
+    <button class="chip" onclick="filterNotes('order',this)">👨‍⚕️ 指示</button>
+    <button class="chip" onclick="filterNotes('patient',this)">🗣️ 患者</button>
+    <button class="chip" onclick="filterNotes('family',this)">👨‍👩‍👧 家族</button>
+    <button class="chip" onclick="filterNotes('discharge',this)">🚗 退院</button>
+    <button class="chip" onclick="filterNotes('doctor',this)">📄 医師記録</button>
+  </div>
+  <div id="noteList"></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: サマリー
+═══════════════════════════════════ -->
+<div id="screen-summary" class="screen">
+  <div id="summaryPatientBar" class="card" style="background:var(--navy);color:white;padding:12px 16px;margin-bottom:16px;">
+    <div style="font-size:12px;opacity:0.7;">サマリー対象患者</div>
+    <div id="summaryPatientName" style="font-size:17px;font-weight:600;margin-top:2px;">未選択</div>
+  </div>
+
+  <div id="summaryQuestions"></div>
+
+  <div id="summaryGenerateSection">
+    <button class="btn btn-accent" onclick="startSummaryFlow()">✨ サマリーを生成する</button>
+  </div>
+
+  <div id="summaryResult" style="display:none;margin-top:16px;">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📄</span><h2>生成されたサマリー</h2></div>
+      <div class="summary-output" id="summaryText" contenteditable="false"></div>
+      <div class="action-row" style="margin-top:12px;">
+        <button class="btn btn-outline" onclick="toggleEdit()" id="editBtn">✏️ 編集する</button>
+        <button class="btn btn-primary" onclick="copySummary()">📋 コピー</button>
+      </div>
+      <button class="btn btn-outline" onclick="startSummaryFlow()" style="margin-top:8px;font-size:13px;">🔄 再生成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MODAL: 患者追加
+═══════════════════════════════════ -->
+<div id="modalOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;overflow-y:auto;">
+  <div style="background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;margin-top:auto;padding:20px 16px 40px;max-width:600px;margin:60px auto 0;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h2 style="font-size:17px;font-weight:700;">患者情報を登録</h2>
+      <button onclick="closeModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text3);">✕</button>
+    </div>
+
+    <div class="section-title">基本情報</div>
+    <div class="form-group">
+      <label class="form-label">患者名 <span class="required">*</span></label>
+      <input type="text" id="p-name" placeholder="例：田中 花子">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label class="form-label">年齢</label>
+        <div class="vital-input-wrap"><input type="number" id="p-age" placeholder="72"><span class="vital-unit">歳</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">性別</label>
+        <div class="chip-group" id="gender-chips">
+          <button class="chip" onclick="singleChip(this,'gender-chips')">男性</button>
+          <button class="chip" onclick="singleChip(this,'gender-chips')">女性</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">入院日</label>
+      <input type="date" id="p-admit">
+    </div>
+    <div class="form-group">
+      <label class="form-label">担当医</label>
+      <input type="text" id="p-doctor" placeholder="例：山田 太郎">
+    </div>
+
+    <div class="section-title">診療科・疾患</div>
+    <div class="form-group">
+      <label class="form-label">診療科</label>
+      <div class="chip-group" id="dept-chips">
+        <button class="chip" onclick="singleChip(this,'dept-chips')">循環器内科</button>
+        <button class="chip" onclick="singleChip(this,'dept-chips')">形成外科</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">主疾患（複数選択可）</label>
+      <div class="chip-group" id="dx-chips">
+        <button class="chip" onclick="toggleChip(this)">心不全</button>
+        <button class="chip" onclick="toggleChip(this)">弁膜症</button>
+        <button class="chip" onclick="toggleChip(this)">不整脈</button>
+        <button class="chip" onclick="toggleChip(this)">虚血性心疾患</button>
+        <button class="chip" onclick="toggleChip(this)">TAVI後</button>
+        <button class="chip" onclick="toggleChip(this)">心筋症</button>
+        <button class="chip" onclick="toggleChip(this)">肺高血圧</button>
+        <button class="chip" onclick="toggleChip(this)">大動脈疾患</button>
+        <button class="chip" onclick="toggleChip(this)">皮膚潰瘍</button>
+        <button class="chip" onclick="toggleChip(this)">熱傷</button>
+        <button class="chip" onclick="toggleChip(this)">再建術後</button>
+        <button class="chip" onclick="toggleChip(this)">蜂窩織炎</button>
+        <button class="chip" onclick="toggleChip(this)">褥瘡</button>
+        <button class="chip" onclick="toggleChip(this)">糖尿病性足病変</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">その他・詳細疾患名</label>
+      <input type="text" id="p-dx-other" placeholder="例：慢性腎不全、2型糖尿病">
+    </div>
+
+    <div class="section-title">循環器関連</div>
+    <div class="form-group">
+      <label class="form-label">EF（左室駆出率）</label>
+      <div class="chip-group" id="ef-chips">
+        <button class="chip" onclick="singleChip(this,'ef-chips')">&lt;30%（重度低下）</button>
+        <button class="chip" onclick="singleChip(this,'ef-chips')">30〜40%（中等度低下）</button>
+        <button class="chip" onclick="singleChip(this,'ef-chips')">40〜50%（軽度低下）</button>
+        <button class="chip" onclick="singleChip(this,'ef-chips')">&gt;50%（保持）</button>
+        <button class="chip" onclick="singleChip(this,'ef-chips')">測定なし</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">デバイス</label>
+      <div class="chip-group" id="device-chips">
+        <button class="chip" onclick="toggleChip(this)">なし</button>
+        <button class="chip" onclick="toggleChip(this)">ペースメーカー</button>
+        <button class="chip" onclick="toggleChip(this)">ICD</button>
+        <button class="chip" onclick="toggleChip(this)">CRT-D</button>
+        <button class="chip" onclick="toggleChip(this)">LVAD</button>
+        <button class="chip" onclick="toggleChip(this)">IABPあり歴</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">透析</label>
+      <div class="chip-group" id="dialysis-chips">
+        <button class="chip" onclick="singleChip(this,'dialysis-chips')">なし</button>
+        <button class="chip" onclick="singleChip(this,'dialysis-chips')">血液透析(HD)</button>
+        <button class="chip" onclick="singleChip(this,'dialysis-chips')">腹膜透析(PD)</button>
+      </div>
+    </div>
+
+    <div class="section-title">ADL・介護</div>
+    <div class="form-group">
+      <label class="form-label">ADL</label>
+      <div class="chip-group" id="adl-chips">
+        <button class="chip" onclick="singleChip(this,'adl-chips')">自立</button>
+        <button class="chip" onclick="singleChip(this,'adl-chips')">一部介助</button>
+        <button class="chip" onclick="singleChip(this,'adl-chips')">ほぼ全介助</button>
+        <button class="chip" onclick="singleChip(this,'adl-chips')">全介助</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">介護認定</label>
+      <div class="chip-group" id="care-level-chips">
+        <button class="chip" onclick="singleChip(this,'care-level-chips')">なし（自立）</button>
+        <button class="chip" onclick="singleChip(this,'care-level-chips')">要支援1</button>
+        <button class="chip" onclick="singleChip(this,'care-level-chips')">要支援2</button>
+        <button class="chip" onclick="singleChip(this,'care-level-chips')">要介護1</button>
+        <button class="chip" onclick="singleChip(this,'care-level-chips')">要介護2</button>
+        <button class="chip" onclick="singleChip(this,'care-level-chips')">要介護3</button>
+        <button class="chip" onclick="singleChip(this,'care-level-chips')">要介護4</button>
+        <button class="chip" onclick="singleChip(this,'care-level-chips')">要介護5</button>
+        <button class="chip" onclick="singleChip(this,'care-level-chips')">申請中</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">退院先（予定）</label>
+      <div class="chip-group" id="dc-dest-chips">
+        <button class="chip" onclick="singleChip(this,'dc-dest-chips')">自宅</button>
+        <button class="chip" onclick="singleChip(this,'dc-dest-chips')">自宅（訪看付）</button>
+        <button class="chip" onclick="singleChip(this,'dc-dest-chips')">老健</button>
+        <button class="chip" onclick="singleChip(this,'dc-dest-chips')">特養</button>
+        <button class="chip" onclick="singleChip(this,'dc-dest-chips')">転院</button>
+        <button class="chip" onclick="singleChip(this,'dc-dest-chips')">未定</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">備考（既往歴・アレルギーなど）</label>
+      <textarea id="p-memo" placeholder="例：ペニシリンアレルギーあり。既往：高血圧、脂質異常症。"></textarea>
+    </div>
+
+    <button class="btn btn-primary" onclick="savePatient()" style="margin-top:8px;">登録する</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let state = {
+  patients: [],
+  notes: [],
+  currentPatientId: null,
+  currentShift: 'day',
+  currentCat: 'vital',
+  summaryAnswers: {}
+};
+
+function save() { localStorage.setItem('ns_app_v2', JSON.stringify(state)); }
+function load() {
+  const d = localStorage.getItem('ns_app_v2');
+  if (d) state = JSON.parse(d);
+}
+load();
+
+// ══════════════════════════════════════
+//  TAB
+// ══════════════════════════════════════
+function showTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'patients') renderPatients();
+  if (tab === 'record') renderRecordBar();
+  if (tab === 'notes') renderNotes();
+  if (tab === 'summary') renderSummaryBar();
+}
+
+// ══════════════════════════════════════
+//  CHIPS
+// ══════════════════════════════════════
+function toggleChip(el) { el.classList.toggle('selected'); }
+function singleChip(el, groupId) {
+  document.querySelectorAll('#' + groupId + ' .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectCat(el, cat) {
+  document.querySelectorAll('#catChips .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.currentCat = cat;
+  const sections = ['vital','care','order','patient','family','discharge','doctor'];
+  sections.forEach(s => {
+    const el = document.getElementById('section-' + s);
+    if (el) el.style.display = s === cat ? 'block' : 'none';
+  });
+}
+function getSelectedChips(groupId) {
+  return Array.from(document.querySelectorAll('#' + groupId + ' .chip.selected')).map(c => c.textContent.trim());
+}
+
+// ══════════════════════════════════════
+//  DATE DEFAULT
+// ══════════════════════════════════════
+function today() { return new Date().toISOString().split('T')[0]; }
+document.getElementById('recordDate').value = today();
+
+// ══════════════════════════════════════
+//  SHIFT
+// ══════════════════════════════════════
+function setShift(s) {
+  state.currentShift = s;
+  document.getElementById('shiftDay').classList.toggle('active', s === 'day');
+  document.getElementById('shiftNight').classList.toggle('active', s === 'night');
+}
+
+// ══════════════════════════════════════
+//  PATIENTS
+// ══════════════════════════════════════
+function openAddPatient() {
+  document.getElementById('modalOverlay').style.display = 'block';
+  document.getElementById('p-admit').value = today();
+}
+function closeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
+
+function savePatient() {
+  const name = document.getElementById('p-name').value.trim();
+  if (!name) { showToast('患者名を入力してください'); return; }
+  const p = {
+    id: Date.now().toString(),
+    name,
+    age: document.getElementById('p-age').value,
+    gender: getSelectedChips('gender-chips')[0] || '',
+    admit: document.getElementById('p-admit').value,
+    doctor: document.getElementById('p-doctor').value,
+    dept: getSelectedChips('dept-chips')[0] || '',
+    diagnoses: getSelectedChips('dx-chips'),
+    dxOther: document.getElementById('p-dx-other').value,
+    ef: getSelectedChips('ef-chips')[0] || '',
+    devices: getSelectedChips('device-chips'),
+    dialysis: getSelectedChips('dialysis-chips')[0] || '',
+    adl: getSelectedChips('adl-chips')[0] || '',
+    careLevel: getSelectedChips('care-level-chips')[0] || '',
+    dcDest: getSelectedChips('dc-dest-chips')[0] || '',
+    memo: document.getElementById('p-memo').value
+  };
+  state.patients.push(p);
+  state.currentPatientId = p.id;
+  save();
+  closeModal();
+  renderPatients();
+  updateBadge();
+  showToast('患者を登録しました');
+}
+
+function selectPatient(id) {
+  state.currentPatientId = id;
+  save();
+  renderPatients();
+  updateBadge();
+  showToast('患者を選択しました');
+}
+
+function deletePatient(id, e) {
+  e.stopPropagation();
+  if (!confirm('この患者のすべての記録も削除されます。よろしいですか？')) return;
+  state.patients = state.patients.filter(p => p.id !== id);
+  state.notes = state.notes.filter(n => n.patientId !== id);
+  if (state.currentPatientId === id) state.currentPatientId = null;
+  save();
+  renderPatients();
+  updateBadge();
+}
+
+function renderPatients() {
+  const el = document.getElementById('patientList');
+  if (state.patients.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🏥</div><p>患者が登録されていません</p></div>';
+    return;
+  }
+  el.innerHTML = state.patients.map(p => {
+    const noteCount = state.notes.filter(n => n.patientId === p.id).length;
+    const isActive = p.id === state.currentPatientId;
+    const deptTag = p.dept === '循環器内科' ? 'ptag-cardio' : p.dept === '形成外科' ? 'ptag-plastic' : '';
+    const deviceTags = p.devices && p.devices.length ? p.devices.filter(d => d !== 'なし').map(d => `<span class="ptag ptag-device">${d}</span>`).join('') : '';
+    return `
+    <div class="patient-card ${isActive ? 'active-patient' : ''}" onclick="selectPatient('${p.id}')">
+      <div class="patient-avatar">${p.name.slice(-1)}</div>
+      <div class="patient-info">
+        <div class="patient-name">${p.name} ${isActive ? '✓' : ''}</div>
+        <div class="patient-meta">${p.age ? p.age + '歳 ' : ''}${p.gender || ''} ${p.admit ? '/ 入院:' + p.admit : ''}</div>
+        <div class="patient-tags">
+          ${p.dept ? `<span class="ptag ${deptTag}">${p.dept}</span>` : ''}
+          ${p.diagnoses ? p.diagnoses.map(d => `<span class="ptag ptag-cardio">${d}</span>`).join('') : ''}
+          ${deviceTags}
+          <span class="ptag" style="background:#f0f0f0;color:#555;">記録${noteCount}件</span>
+        </div>
+      </div>
+      <button onclick="deletePatient('${p.id}', event)" style="background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:4px;">🗑</button>
+    </div>`;
+  }).join('');
+}
+
+function updateBadge() {
+  document.getElementById('patientCountBadge').textContent = state.patients.length + '名';
+  const cp = state.patients.find(p => p.id === state.currentPatientId);
+  const name = cp ? cp.name : '未選択';
+  document.getElementById('headerPatient').textContent = ''; // removed from header
+  document.getElementById('recordPatientName').textContent = cp ? cp.name : '患者を選択してください';
+  document.getElementById('notesPatientName').textContent = cp ? cp.name : '患者を選択してください';
+  document.getElementById('summaryPatientName').textContent = cp ? cp.name : '患者を選択してください';
+}
+updateBadge();
+renderPatients();
+
+function renderRecordBar() {
+  const cp = state.patients.find(p => p.id === state.currentPatientId);
+  document.getElementById('recordPatientName').textContent = cp ? cp.name : '患者を選択してください（患者タブへ）';
+}
+
+// ══════════════════════════════════════
+//  SAVE NOTE
+// ══════════════════════════════════════
+function saveNote() {
+  if (!state.currentPatientId) { showToast('先に患者を選択してください'); return; }
+  const cat = state.currentCat;
+  const date = document.getElementById('recordDate').value || today();
+  let content = '';
+  let structured = {};
+
+  if (cat === 'vital') {
+    const sbp = document.getElementById('v-sbp').value;
+    const dbp = document.getElementById('v-dbp').value;
+    const hr = document.getElementById('v-hr').value;
+    const spo2 = document.getElementById('v-spo2').value;
+    const temp = document.getElementById('v-temp').value;
+    const bw = document.getElementById('v-bw').value;
+    const urine = document.getElementById('v-urine').value;
+    const rr = document.getElementById('v-rr').value;
+    const edema = getSelectedChips('edema-chips')[0] || '';
+    const resp = getSelectedChips('resp-chips')[0] || '';
+    const jcs = getSelectedChips('jcs-chips')[0] || '';
+    const note = document.getElementById('v-note').value;
+    let parts = [];
+    if (sbp && dbp) parts.push(`BP ${sbp}/${dbp}mmHg`);
+    if (hr) parts.push(`HR ${hr}bpm`);
+    if (spo2) parts.push(`SpO2 ${spo2}%`);
+    if (temp) parts.push(`体温 ${temp}℃`);
+    if (bw) parts.push(`体重 ${bw}kg`);
+    if (urine) parts.push(`尿量 ${urine}mL`);
+    if (rr) parts.push(`RR ${rr}回/分`);
+    if (edema) parts.push(`浮腫:${edema}`);
+    if (resp) parts.push(`呼吸:${resp}`);
+    if (jcs) parts.push(`意識:${jcs}`);
+    content = parts.join('、') + (note ? '\n' + note : '');
+    structured = { sbp, dbp, hr, spo2, temp, bw, urine, rr, edema, resp, jcs, note };
+  } else if (cat === 'care') {
+    const chips = getSelectedChips('care-chips');
+    const note = document.getElementById('care-note').value;
+    content = (chips.length ? chips.join('、') : '') + (note ? '\n' + note : '');
+    structured = { items: chips, note };
+  } else if (cat === 'order') {
+    const chips = getSelectedChips('order-chips');
+    const note = document.getElementById('order-note').value;
+    content = (chips.length ? chips.join('、') : '') + (note ? '\n' + note : '');
+    structured = { items: chips, note };
+  } else if (cat === 'patient') {
+    const chips = getSelectedChips('complaint-chips');
+    const note = document.getElementById('patient-note').value;
+    content = (chips.length ? '訴え:' + chips.join('・') : '') + (note ? '\n' + note : '');
+    structured = { complaints: chips, note };
+  } else if (cat === 'family') {
+    const chips = getSelectedChips('family-chips');
+    const note = document.getElementById('family-note').value;
+    content = (chips.length ? chips.join('、') : '') + (note ? '\n' + note : '');
+    structured = { items: chips, note };
+  } else if (cat === 'discharge') {
+    const chips = getSelectedChips('dc-chips');
+    const note = document.getElementById('discharge-note').value;
+    content = (chips.length ? chips.join('、') : '') + (note ? '\n' + note : '');
+    structured = { items: chips, note };
+  } else if (cat === 'doctor') {
+    content = document.getElementById('doctor-note').value;
+    structured = { text: content };
+  }
+
+  if (!content.trim()) { showToast('内容を入力してください'); return; }
+
+  const note = {
+    id: Date.now().toString(),
+    patientId: state.currentPatientId,
+    date,
+    shift: state.currentShift,
+    cat,
+    content,
+    structured,
+    createdAt: new Date().toISOString()
+  };
+  state.notes.push(note);
+  save();
+  clearNoteForm(cat);
+  showToast('記録を保存しました ✓');
+}
+
+function clearNoteForm(cat) {
+  if (cat === 'vital') {
+    ['v-sbp','v-dbp','v-hr','v-spo2','v-temp','v-bw','v-urine','v-rr','v-note'].forEach(id => {
+      const el = document.getElementById(id); if(el) el.value = '';
+    });
+    ['edema-chips','resp-chips','jcs-chips'].forEach(g => {
+      document.querySelectorAll('#'+g+' .chip').forEach(c => c.classList.remove('selected'));
+    });
+  } else if (cat === 'care') {
+    document.getElementById('care-note').value = '';
+    document.querySelectorAll('#care-chips .chip').forEach(c => c.classList.remove('selected'));
+  } else if (cat === 'order') {
+    document.getElementById('order-note').value = '';
+    document.querySelectorAll('#order-chips .chip').forEach(c => c.classList.remove('selected'));
+  } else if (cat === 'patient') {
+    document.getElementById('patient-note').value = '';
+    document.querySelectorAll('#complaint-chips .chip').forEach(c => c.classList.remove('selected'));
+  } else if (cat === 'family') {
+    document.getElementById('family-note').value = '';
+    document.querySelectorAll('#family-chips .chip').forEach(c => c.classList.remove('selected'));
+  } else if (cat === 'discharge') {
+    document.getElementById('discharge-note').value = '';
+    document.querySelectorAll('#dc-chips .chip').forEach(c => c.classList.remove('selected'));
+  } else if (cat === 'doctor') {
+    document.getElementById('doctor-note').value = '';
+  }
+}
+
+// ══════════════════════════════════════
+//  NOTES LIST
+// ══════════════════════════════════════
+let noteFilter = 'all';
+function filterNotes(f, el) {
+  noteFilter = f;
+  document.querySelectorAll('#noteFilterBar .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  renderNotes();
+}
+const catLabel = { vital:'バイタル・観察', care:'処置・ケア', order:'医師指示', patient:'患者の訴え', family:'家族対応', discharge:'退院調整', doctor:'医師記録' };
+const catClass = { vital:'cat-vital', care:'cat-care', order:'cat-order', patient:'cat-patient', family:'cat-family', discharge:'cat-discharge', doctor:'cat-doctor' };
+
+function renderNotes() {
+  const el = document.getElementById('noteList');
+  const notes = state.notes
+    .filter(n => n.patientId === state.currentPatientId && (noteFilter === 'all' || n.cat === noteFilter))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  if (!state.currentPatientId) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">👆</div><p>患者タブで患者を選択してください</p></div>';
+    return;
+  }
+  if (notes.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p>記録がありません</p></div>';
+    return;
+  }
+  el.innerHTML = notes.map(n => `
+    <div class="note-item ${n.shift === 'night' ? 'night-note' : ''}">
+      <div class="note-meta">
+        <span class="note-shift ${n.shift === 'day' ? 'shift-day-badge' : 'shift-night-badge'}">${n.shift === 'day' ? '☀️日勤' : '🌙夜勤'}</span>
+        <span class="note-cat ${catClass[n.cat]}">${catLabel[n.cat]}</span>
+        <span class="note-date">${n.date}</span>
+      </div>
+      <div class="note-text">${escHtml(n.content)}</div>
+      <div class="note-actions">
+        <button class="note-del-btn" onclick="deleteNote('${n.id}')">削除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteNote(id) {
+  if (!confirm('この記録を削除しますか？')) return;
+  state.notes = state.notes.filter(n => n.id !== id);
+  save();
+  renderNotes();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ══════════════════════════════════════
+//  SUMMARY
+// ══════════════════════════════════════
+function renderSummaryBar() {
+  const cp = state.patients.find(p => p.id === state.currentPatientId);
+  document.getElementById('summaryPatientName').textContent = cp ? cp.name : '患者を選択してください';
+  document.getElementById('summaryResult').style.display = 'none';
+  document.getElementById('summaryGenerateSection').style.display = 'block';
+  document.getElementById('summaryQuestions').innerHTML = '';
+  state.summaryAnswers = {};
+}
+
+const summaryQuestions = [
+  { id: 'chiefComplaint', q: '入院時の主な訴え・入院理由は？', opts: ['呼吸困難','浮腫増悪','胸痛','動悸・失神','血行不良','創部悪化・感染','熱傷','術後管理','精査入院','その他'] },
+  { id: 'currentCondition', q: '現在の全体的な状態は？', opts: ['改善傾向','安定維持','横ばい','やや悪化','急性増悪'] },
+  { id: 'nursingProblems', q: '主な看護問題は？（複数可）', opts: ['体液量過剰','活動耐性低下','呼吸機能障害','自己管理不足','疼痛','感染リスク','皮膚統合性障害','転倒リスク','栄養状態不良','不安・心理的苦痛'], multi: true },
+  { id: 'dcPlan', q: '退院後の生活・サポート状況は？', opts: ['独居','家族同居・介護あり','施設入所予定','訪問看護あり','外来フォロー予定','その他'] },
+];
+
+let sqIndex = 0;
+
+function startSummaryFlow() {
+  if (!state.currentPatientId) { showToast('患者を選択してください'); return; }
+  const notes = state.notes.filter(n => n.patientId === state.currentPatientId);
+  if (notes.length === 0) { showToast('記録がありません。先に記録を入力してください'); return; }
+
+  state.summaryAnswers = {};
+  sqIndex = 0;
+  document.getElementById('summaryResult').style.display = 'none';
+  document.getElementById('summaryGenerateSection').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const container = document.getElementById('summaryQuestions');
+  if (sqIndex >= summaryQuestions.length) {
+    container.innerHTML = '';
+    generateSummary();
+    return;
+  }
+  const q = summaryQuestions[sqIndex];
+  container.innerHTML = `
+    <div class="question-card">
+      <h3>質問 ${sqIndex+1}/${summaryQuestions.length}<br>${q.q}</h3>
+      <div class="chip-group" id="sq-chips">
+        ${q.opts.map(o => `<button class="chip" onclick="${q.multi ? 'toggleChip' : 'singleSQChip'}(this)">${o}</button>`).join('')}
+      </div>
+      ${q.q.includes('その他') || true ? `<textarea id="sq-free" placeholder="補足があれば入力（任意）" style="margin-top:10px;background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.3);color:white;min-height:60px;"></textarea>` : ''}
+      <button onclick="answerQuestion()" style="background:white;color:var(--navy);border:none;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:12px;font-family:inherit;">次へ →</button>
+    </div>
+  `;
+}
+
+function singleSQChip(el) {
+  document.querySelectorAll('#sq-chips .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function answerQuestion() {
+  const q = summaryQuestions[sqIndex];
+  const selected = getSelectedChips('sq-chips');
+  const free = document.getElementById('sq-free') ? document.getElementById('sq-free').value : '';
+  state.summaryAnswers[q.id] = { selected, free };
+  sqIndex++;
+  renderQuestion();
+}
+
+async function generateSummary() {
+  document.getElementById('summaryQuestions').innerHTML = `
+    <div class="summary-loading">
+      <div class="spinner"></div>
+      <span>Claudeがサマリーを作成中...</span>
+    </div>`;
+
+  const cp = state.patients.find(p => p.id === state.currentPatientId);
+  const notes = state.notes.filter(n => n.patientId === state.currentPatientId)
+    .sort((a,b) => a.date.localeCompare(b.date));
+
+  const notesText = notes.map(n =>
+    `[${n.date} ${n.shift === 'day' ? '日勤' : '夜勤'} / ${catLabel[n.cat]}]\n${n.content}`
+  ).join('\n\n');
+
+  const answers = state.summaryAnswers;
+  const prompt = `あなたは経験豊富な看護師の先輩です。以下の患者情報と看護記録をもとに、丁寧で読みやすい看護サマリーを日本語で作成してください。
+
+## 患者基本情報
+- 氏名：${cp.name}
+- 年齢・性別：${cp.age || '不明'}歳 ${cp.gender || ''}
+- 入院日：${cp.admit || '不明'}
+- 担当医：${cp.doctor || '不明'}
+- 診療科：${cp.dept || '不明'}
+- 主疾患：${[...(cp.diagnoses || []), cp.dxOther].filter(Boolean).join('、') || '不明'}
+- EF：${cp.ef || '不明'}
+- デバイス：${cp.devices && cp.devices.length ? cp.devices.join('、') : 'なし'}
+- 透析：${cp.dialysis || 'なし'}
+- ADL：${cp.adl || '不明'}
+- 介護認定：${cp.careLevel || '不明'}
+- 退院先（予定）：${cp.dcDest || '未定'}
+- 備考：${cp.memo || 'なし'}
+
+## 入院経緯・状態（追加情報）
+- 主な入院理由：${answers.chiefComplaint?.selected?.join('、') || ''}${answers.chiefComplaint?.free ? '（' + answers.chiefComplaint.free + '）' : ''}
+- 現在の状態：${answers.currentCondition?.selected?.join('、') || ''}${answers.currentCondition?.free ? '（' + answers.currentCondition.free + '）' : ''}
+- 主な看護問題：${answers.nursingProblems?.selected?.join('、') || ''}${answers.nursingProblems?.free ? '（' + answers.nursingProblems.free + '）' : ''}
+- 退院後の状況：${answers.dcPlan?.selected?.join('、') || ''}${answers.dcPlan?.free ? '（' + answers.dcPlan.free + '）' : ''}
+
+## 看護記録
+${notesText}
+
+## 出力形式
+以下の形式で、各項目を丁寧な文体で記述してください。箇条書きは使わず、読み手に伝わりやすい文章で書いてください。
+
+【基本情報】
+（年齢、性別、主疾患、デバイス、ADLなどの基本的な患者情報を簡潔にまとめる）
+
+【入院経緯・主訴】
+（なぜ入院したか、入院時の状態を記述）
+
+【病状・経過】
+（入院中のバイタル推移、病状の変化、主な治療内容を時系列に記述）
+
+【看護問題と介入内容】
+（抽出された看護問題に対する介入と患者の反応を記述）
+
+【患者・家族の反応】
+（患者の言葉、理解度、家族の関わりを記述）
+
+【退院調整・連絡事項】
+（退院先、調整内容、必要なサービスを記述）
+
+【申し送り・継続課題】
+（次の担当者への引き継ぎ事項、継続が必要なケアを記述）`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || 'エラーが発生しました。';
+    document.getElementById('summaryQuestions').innerHTML = '';
+    document.getElementById('summaryText').textContent = text;
+    document.getElementById('summaryResult').style.display = 'block';
+    document.getElementById('summaryGenerateSection').style.display = 'block';
+  } catch(e) {
+    document.getElementById('summaryQuestions').innerHTML = '';
+    document.getElementById('summaryText').textContent = 'エラーが発生しました。ネットワーク接続を確認してください。';
+    document.getElementById('summaryResult').style.display = 'block';
+    document.getElementById('summaryGenerateSection').style.display = 'block';
+  }
+}
+
+function toggleEdit() {
+  const el = document.getElementById('summaryText');
+  const btn = document.getElementById('editBtn');
+  const isEditing = el.contentEditable === 'true';
+  el.contentEditable = isEditing ? 'false' : 'true';
+  btn.textContent = isEditing ? '✏️ 編集する' : '✅ 編集完了';
+  if (!isEditing) el.focus();
+}
+
+function copySummary() {
+  const text = document.getElementById('summaryText').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('クリップボードにコピーしました ✓'));
+}
+
+// ══════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
